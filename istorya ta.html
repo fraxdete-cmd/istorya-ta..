@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friendly Popup Chat</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: Tahoma, Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* HEART BACKGROUND */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* SMALL POPUP BOX */
+#popup {
+  width: 280px;
+  max-width: 90%;
+  background: #e6e6e6;
+  border: 2px solid #9c9c9c;
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #7a7a7a;
+  padding: 10px;
+  z-index: 1;
+}
+
+/* Question text */
+#question {
+  font-size: 14px;
+  color: #000;
+  margin-bottom: 8px;
+}
+
+/* Input row */
+#row {
+  display: flex;
+}
+
+input {
+  flex: 1;
+  padding: 5px;
+  font-size: 13px;
+  border: 1px solid #9c9c9c;
+  outline: none;
+}
+
+button {
+  margin-left: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  background: #e6e6e6;
+  border: 1px solid #9c9c9c;
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #7a7a7a;
+  cursor: pointer;
+}
+
+button:active {
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #7a7a7a;
+}
+
+/* MOBILE */
+@media (max-width: 400px) {
+  #popup {
+    width: 240px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="hearts"></canvas>
+
+<div id="popup">
+  <div id="question"></div>
+  <div id="row">
+    <input type="text" id="answer" placeholder="Type here...">
+    <button id="ok">OK</button>
+  </div>
+</div>
+
+<script>
+/* ---------- HEARTS ---------- */
+const canvas = document.getElementById("hearts");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const particles = [];
+const COUNT = 2000;
+
+function heart(t) {
+  return {
+    x: 16 * Math.sin(t) ** 3,
+    y: -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t))
+  };
+}
+
+for (let i = 0; i < COUNT; i++) {
+  const t = Math.random() * Math.PI * 2;
+  const r = Math.pow(Math.random(), 0.25);
+  const p = heart(t);
+  particles.push({
+    bx: p.x * r * 9,
+    by: p.y * r * 9,
+    x: 0,
+    y: 0,
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+let time = 0;
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  time += 0.02;
+
+  for (const p of particles) {
+    const beat = 1 + Math.sin(time + p.phase) * 0.15;
+    p.x += (p.bx * beat - p.x) * 0.05;
+    p.y += (p.by * beat - p.y) * 0.05;
+
+    ctx.fillStyle = "rgba(255,70,120,0.7)";
+    ctx.fillRect(
+      p.x + canvas.width / 2,
+      p.y + canvas.height / 2,
+      2, 2
+    );
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ---------- POPUP CHAT FLOW ---------- */
+const questions = [
+  "Hi there! How are you today?",
+  "What's your favorite color?",
+  "Do you like coding?",
+  "Have you learned something new recently?",
+  "What's your favorite food?",
+  "Do you enjoy music?",
+  "Thanks for chatting with me!"
+];
+
+let index = 0;
+const qEl = document.getElementById("question");
+const input = document.getElementById("answer");
+const btn = document.getElementById("ok");
+
+qEl.textContent = questions[index];
+
+function nextQuestion() {
+  if (!input.value.trim()) return;
+  input.value = "";
+  index++;
+
+  if (index < questions.length) {
+    qEl.textContent = questions[index];
+  } else {
+    qEl.textContent = "💖 Thanks for chatting!";
+    input.style.display = "none";
+    btn.style.display = "none";
+  }
+}
+
+btn.addEventListener("click", nextQuestion);
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") nextQuestion();
+});
+</script>
+
+</body>
+</html>
